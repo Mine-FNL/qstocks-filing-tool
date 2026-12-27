@@ -32,7 +32,7 @@ Optional extras:
 pytest -q
 ```
 
-The full offline suite is **480 tests**. CI runs it on Python 3.9, 3.10,
+The full offline suite is **499 tests** (498 pass, 1 skips when Node isn't installed). CI runs it on Python 3.9, 3.10,
 3.11, 3.12, 3.13 — please run at least one of these locally before
 opening a PR.
 

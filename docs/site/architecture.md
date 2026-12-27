@@ -9,7 +9,12 @@ and stable text fingerprints make the output reproducible.
 
 ## At a glance
 
-![Architecture at a glance — 5-stage pipeline from PDF to lossless JSON, with SBOM / Sigstore / SLSA attestation artifacts emitted at release time](https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/architecture-16x9.jpg)
+![Architecture at a glance — 5-stage pipeline from PDF to lossless JSON: loader, layout analysis, line-item extraction, gates, fingerprinter](https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/architecture-16x9-noclaims.jpg)
+
+!!! note "One stale number in the diagram"
+    The gate box says **11** cross-cutting pre-flag rules; the catalog now ships
+    **13** (`profiles/qatar/pre_flags.py`) plus 25 issuer-specific facts. The
+    artwork predates the two extra rules.
 
 ---
 

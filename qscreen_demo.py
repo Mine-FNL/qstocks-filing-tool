@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     print()
     print("Now try it with your own PDF:")
     print()
-    print("    qscreen-ingest report.pdf --symbol QIBK --year 2024 --period FY")
+    print("    qscreen-ingest report.pdf --symbol QIBK --sector islamic_bank --year 2024 --period FY --dry-run")
     print()
     print("Or run the full bench:")
     print()

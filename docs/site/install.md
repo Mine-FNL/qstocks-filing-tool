@@ -1,7 +1,8 @@
 # Installation
 
-There are three install paths. They install the **same wheel** — the only
-difference is where the wheel comes from. Pick whichever is convenient.
+There are two install paths. Path 1 installs the published wheel; Path 2 gives
+you the full source (plus the 30-second `qscreen-demo`). Pick whichever is
+convenient.
 
 ---
 
@@ -23,21 +24,7 @@ push: bench regression gate → build → GitHub Release upload. The
     [Releases page](https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest)
     and `pip install path/to/wheel.whl`-ed locally.
 
-## Path 2 — PEP 503 simple index on GitHub Pages
-
-This is the path you want for air-gapped or restricted environments that
-already whitelist `--extra-index-url`.
-
-```bash
-pip install --extra-index-url https://mine-fnl.github.io/qstocks-filing-tool/simple/ qscreen-filing-tool
-```
-
-The `simple/` directory is a PEP 503 repository served off the `gh-pages`
-branch (see `.github/workflows/release.yml`, job *Upload to gh-pages*).
-It points at the wheel uploaded on the **same** release run, so the
-index can never disagree with the wheel.
-
-## Path 3 — From a clone (full source + dev extras)
+## Path 2 — From a clone (full source + dev extras)
 
 Use this if you want to read the engine, edit it, or contribute a profile.
 
@@ -68,7 +55,7 @@ python3 -m qscreen_ingest --self-test
 You should see a green checkmark and `OK`. Then:
 
 ```bash
-pytest -q                       # the full offline suite (480 tests)
+pytest -q                       # the full offline suite (499 tests: 498 pass, 1 skips without Node)
 python qscreen_eval.py --md     # the golden-set bench (informational)
 ```
 
@@ -98,5 +85,5 @@ locally.
 
 ## Next
 
-- → [Usage](usage.md): CLI flags, batch harness, `--example` recipes.
+- → [Usage](usage.md): CLI flags, batch harness, exit codes.
 - → [Architecture](architecture.md): data flow, gates, state, fingerprints.

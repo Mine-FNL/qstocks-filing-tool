@@ -50,8 +50,10 @@ re-trigger it.
     3. **Upload to GitHub Releases** — the wheel + sdist become
        release artifacts. The `latest/download/…` URL in the README
        always points here.
-    4. **Update gh-pages** — refreshes the PEP 503 `simple/` index
-       served at `mine-fnl.github.io/qstocks-filing-tool/simple/`.
+    4. **Update gh-pages** — writes the PEP 503 `simple/` index plus a
+       root `index.html` fallback. Both are wiped by the next `docs.yml`
+       run, so `…/simple/` is only live between a tag push and the next
+       docs deploy (it currently returns 404).
 
 - **Permissions**: `contents: write` (release + assets), `pages: write`
   (gh-pages), `id-token: write` (ready for PyPI Trusted Publishers).
@@ -59,12 +61,15 @@ re-trigger it.
   release in flight is never cancelled — re-running is a manual
   decision.
 
-The same wheel is uploaded to GitHub Releases **and** indexed on
-gh-pages, so a stranger's `pip install` either path is consistent.
+The wheel is published to GitHub Releases; the `simple/` index points at
+that same asset while it survives on `gh-pages`. Because `docs.yml`
+force-orphans the branch, treat GitHub Releases as the only install path
+that is always live.
 
 ### `publish.yml` — PyPI publish (Trusted Publishers)
 
-- **Triggers**: push of a `v*` tag, or manual `workflow_dispatch`.
+- **Triggers**: manual `workflow_dispatch` only (tag auto-publish was
+  removed while the publisher is unregistered).
 - **Behavior**: builds the wheel and publishes to PyPI via OIDC
   Trusted Publishers (PEP 740). No API token is ever minted, pasted,
   or rotated — the trust relationship is configured one-time on
@@ -75,9 +80,9 @@ gh-pages, so a stranger's `pip install` either path is consistent.
   workflow is wired and ready; the first publish promotes it from
   pending to real.
 
-Until the pending publisher is registered, the public install
-surface is GitHub Releases + the GitHub Pages `simple/` index — both
-of which are already wired and live.
+Until the pending publisher is registered, the public install surface is
+GitHub Releases. The GitHub Pages `simple/` index is wired but currently
+404s (see the `gh-pages` ordering note below).
 
 ### `docs.yml` — mkdocs site deploy (new in 1.6.0)
 
@@ -85,29 +90,28 @@ of which are already wired and live.
   `docs/SHOW_HN.md`, or `docs/build_demo.py` changes, plus manual
   `workflow_dispatch`.
 - **Behavior**: `pip install mkdocs mkdocs-material` →
-  `mkdocs build --strict` → deploy `site/` to `gh-pages` via
-  `peaceiris/actions-gh-pages@v3` (`force_orphan: true`).
+  `mkdocs build --strict` → layer `demo.html` + `og.png` on top →
+  force-orphan `git push` of `site/` to `gh-pages`.
 - **Permissions**: `contents: write`, `pages: write`, `id-token: write`.
 
-The mkdocs site, the `simple/` index, and `docs/demo.html` all live
-on the `gh-pages` branch at different paths:
+The mkdocs site, the `simple/` index, and `demo.html` all target the
+`gh-pages` branch at different paths:
 
 ```
-mine-fnl.github.io/qstocks-filing-tool/                 ← mkdocs site root
-mine-fnl.github.io/qstocks-filing-tool/simple/         ← PEP 503 index (release.yml)
-mine-fnl.github.io/qstocks-filing-tool/demo.html        ← live bench report (release.yml)
+mine-fnl.github.io/qstocks-filing-tool/                 ← mkdocs site root (docs.yml)
+mine-fnl.github.io/qstocks-filing-tool/simple/         ← PEP 503 index (release.yml; currently 404)
+mine-fnl.github.io/qstocks-filing-tool/demo.html        ← live bench report (docs.yml)
 ```
 
 !!! warning "Inter-workflow ordering on `gh-pages`"
-    `docs.yml` deploys with `force_orphan: true`, which **replaces** the
-    gh-pages branch contents with `site/`. This will remove the
-    `simple/` index and `demo.html` last published by `release.yml`.
-    They are re-published on the next `v*` tag push (release.yml writes
-    `simple/`, `index.html`, and `demo.html` to the same branch). If
-    you ever need both to be present **without** an intervening release
-    tag, switch `docs.yml` to `force_orphan: false` — the mkdocs build
-    and the release.yml artifacts live at disjoint paths and won't
-    collide.
+    `docs.yml` force-orphans the branch, which **replaces** its contents
+    with `site/`. That removes the `simple/` index written by
+    `release.yml` (and its root `index.html` fallback); `demo.html` is
+    rebuilt by `docs.yml` itself, so it survives. The `simple/` index
+    only comes back on the next `v*` tag push. If you want both present
+    **without** an intervening release tag, stop force-orphaning in
+    `docs.yml` — the mkdocs build and the release.yml artifacts live at
+    disjoint paths and won't collide.
 
 ## Why the bench gate is the hard one
 

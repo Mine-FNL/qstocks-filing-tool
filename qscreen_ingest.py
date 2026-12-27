@@ -1246,6 +1246,13 @@ def _system_prompt(sector: str, windowed: bool, profile: dict | None = None) -> 
     note_cats = ", ".join(sorted(NOTE_CATEGORIES))
     opinions = ", ".join(sorted(AUDIT_OPINION_TYPES))
     jurisdiction_label = (profile or {}).get("jurisdiction") or "filing"
+    # --sector is optional (auto-detected from the filing text), so never tell
+    # the model the sector is literally "None".
+    sector_line = (
+        f"this filing is a {sector}."
+        if sector
+        else "the sector was not supplied — infer it from the filing text."
+    )
     scope = (
         "You are given PART of a filing (a page range). Extract every statement "
         "and every note that APPEARS in these pages. Arrays may be partial — only "
@@ -1259,7 +1266,7 @@ def _system_prompt(sector: str, windowed: bool, profile: dict | None = None) -> 
 filing text into a single JSON object. You never invent numbers and never drop \
 content. {scope}
 
-SECTOR CONTEXT: this filing is a {sector}. Use sector-appropriate line items: \
+SECTOR CONTEXT: {sector_line} Use sector-appropriate line items: \
 islamic_bank reports sukuk / profit-sharing / quasi-equity and has NO interest \
 income; conventional_bank reports interest income/expense and NIM; insurance \
 reports gross/net premiums, claims, loss & combined ratios; industrial reports \
@@ -4359,7 +4366,13 @@ def _run_with_debug(args) -> int:
     try:
         if args.manifest:
             return run_batch(args)
-        missing = [n for n in ("pdf", "symbol", "sector", "year") if not getattr(args, n)]
+        # --sector is optional while auto-detect is on: it is inferred from the
+        # filing text (see the auto-detect block in run_filing). With
+        # --no-auto-detect the operator must pass it explicitly.
+        required = ["pdf", "symbol", "year"]
+        if not getattr(args, "auto_detect", True):
+            required.append("sector")
+        missing = [n for n in required if not getattr(args, n)]
         if missing:
             sys.stderr.write(
                 f"qscreen_ingest: missing required argument(s): {', '.join(missing)}\n"

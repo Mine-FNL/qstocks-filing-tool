@@ -15,16 +15,13 @@ resume).
 
 ---
 
-## Install — one of three paths
+## Install — one of two paths
 
 ```bash
 # (1) Direct from the public GitHub Releases CDN (no PyPI needed, no token)
 pip install https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest/download/qscreen_filing_tool-1.6.0-py3-none-any.whl
 
-# (2) PEP 503 simple index hosted on GitHub Pages (PyPI-equivalent for one package)
-pip install --extra-index-url https://mine-fnl.github.io/qstocks-filing-tool/simple/ qscreen-filing-tool
-
-# (3) From a clone (full source + dev extras)
+# (2) From a clone (full source + dev extras)
 git clone https://github.com/Mine-FNL/qstocks-filing-tool
 cd qstocks-filing-tool && pip install -e ".[dev]"
 ```
@@ -75,9 +72,9 @@ qscreen-ingest report.pdf --symbol AKHI --year 2022
   Never overwrites operator-provided values.
 - **Bilingual** — pure-Unicode Arabic/English classifier; `metadata.languages[]`
   + `filing.page_languages{}` on every output.
-- **Pre-flag catalog** — 11 cross-cutting rules + 25 issuer-specific
+- **Pre-flag catalog** — 13 cross-cutting rules + 25 issuer-specific
   facts (Qatar). ZHCD 8-of-10 qualified opinions, AKHI misclassification
-  guard, QIGD renames, UDCD intangibles, etc. Emits `red_flags[]`
+  guard, UDCD intangibles, etc. Emits `red_flags[]`
   automatically.
 - **Golden-set bench** — `python qscreen_eval.py` runs 8 hand-verified
   real QSE filings. Baseline: **100 / 124 (80.6 %)** check-level

@@ -4,20 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qscreen-filing-tool — live bench report</title>
-<!-- Open Graph + Twitter Card: makes the live bench URL shareable on
-     HN/Reddit/Twitter/Slack with a 1200x630 thumbnail. Computed by
-     build_og.py from the same bench.json used to render this page. -->
-<meta property="og:title" content="qscreen-filing-tool — live bench report">
-<meta property="og:description" content="Open-weight, jurisdiction-agnostic PDF → lossless filing JSON. 80.6% bench accuracy on the 8-case golden set; 499 unit tests; SLSA Build L3 attested.">
-<meta property="og:image" content="https://mine-fnl.github.io/qstocks-filing-tool/og.png">
-<meta property="og:url" content="https://mine-fnl.github.io/qstocks-filing-tool/demo.html">
-<meta property="og:site_name" content="qscreen-filing-tool">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="qscreen-filing-tool — live bench report">
-<meta name="twitter:description" content="Open-weight PDF → lossless filing JSON. 80.6% bench accuracy; 499 tests; SLSA Build L3 attested.">
-<meta name="twitter:image" content="https://mine-fnl.github.io/qstocks-filing-tool/og.png">
-<meta name="description" content="Open-weight PDF → lossless filing JSON. 80.6% bench accuracy on the 8-case golden set; 499 unit tests; SLSA Build L3 attested.">
 <style>
   :root { color-scheme: light dark; }
   body {
@@ -116,17 +102,16 @@
     <div class="value">3.9–3.13</div>
   </div>
   <div class="stat-card">
-    <div class="label">CI jobs green</div>
-    <div class="value">12 / 12</div>
+    <div class="label">Provenance</div>
+    <div class="value">SLSA L3</div>
   </div>
 </div>
 
 <h2>Install</h2>
 
-<p>Three working install paths; pick one. The PyPI path is queued behind a one-time maintainer UI click on <code>pypi.org/manage/account/publishing/</code>; the GitHub Releases + GitHub Pages paths work today.</p>
+<p>Two working install paths; pick one. The PyPI path is dormant until a Trusted Publisher is registered on <code>pypi.org/manage/account/publishing/</code>.</p>
 
 <div class="install">pip install https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest/download/qscreen_filing_tool-1.6.0-py3-none-any.whl</div>
-<div class="install">pip install --extra-index-url https://mine-fnl.github.io/qstocks-filing-tool/simple/ qscreen-filing-tool</div>
 <div class="install">git clone https://github.com/Mine-FNL/qstocks-filing-tool && cd qstocks-filing-tool && pip install -e ".[dev]"</div>
 
 <h2>Per-case bench</h2>
@@ -209,9 +194,9 @@
 
 <ul>
   <li><strong>6 minor releases</strong> (1.1.0 → 1.6.0) shipping a single jurisdiction-agnostic engine.</li>
-  <li><strong>Pluggable profiles</strong>: <code>profiles/qatar/</code> ships in box; AE / SA / KW are one directory drop away.</li>
+  <li><strong>Pluggable profiles</strong>: <code>profiles/qatar/</code> ships in box (55 tickers); <code>profiles/uae/</code> is a stub with no issuer data yet; any other exchange is one directory drop away.</li>
   <li><strong>Math-identity gates</strong>: skeleton detection, BS identity, IS subtotal sign-aware, currency/unit sanity.</li>
-  <li><strong>Pre-flag catalog</strong>: 11 cross-cutting rules + 25 issuer-specific facts from a published QSE handbook.</li>
+  <li><strong>Pre-flag catalog</strong>: 13 cross-cutting rules + 25 issuer-specific facts from a published QSE handbook.</li>
   <li><strong>Idempotent batch</strong>: SQLite-backed <code>claim_row</code>, multiprocessing-safe, <code>--resume</code>.</li>
   <li><strong>Auto-detect</strong> sector / fiscal-period / reporting-framework from filing cover pages (default ON).</li>
   <li><strong>Per-page language detection</strong>: pure-Unicode Arabic/English classifier; zero deps.</li>
@@ -219,7 +204,7 @@
 </ul>
 
 <footer>
-  Generated 2026-09-17 09:44 UTC from <code>qscreen_eval.py --json</code> against the
+  Generated 2026-12-27 11:56 UTC from <code>qscreen_eval.py --json</code> against the
   8-case hand-verified golden set. Repo:
   <a href="https://github.com/Mine-FNL/qstocks-filing-tool">Mine-FNL/qstocks-filing-tool</a>.
   Source for this page: <a href="https://github.com/Mine-FNL/qstocks-filing-tool/blob/main/docs/build_demo.py">build_demo.py</a>.

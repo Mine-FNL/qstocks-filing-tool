@@ -5,43 +5,49 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <p align="center">
-  <a href="https://mine-fnl.github.io/qstocks-filing-tool/"><img src="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/hero-16x9.jpg" alt="qscreen-filing-tool — PDF input → qscreen extraction engine → lossless JSON, with SBOM / Sigstore / SLSA attestations" width="100%"></a>
+  <a href="https://mine-fnl.github.io/qstocks-filing-tool/"><img src="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/keyframe-gate-16x9.jpg" alt="A math-identity gate catching Assets = 1,420M against L+E = 1,389M before the filing is allowed to save" width="100%"></a>
 </p>
 
 <p align="center">
-  <video src="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/why-1-explainer-captioned.mp4"
-         poster="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/hero-16x9.jpg"
-         controls width="100%" preload="metadata"></video>
+  <sub>The gate that stops a bad extract: balance-sheet identities are checked before anything is saved or uploaded.</sub>
 </p>
 
-<p align="center">
-  <sub>6-second WHY #1 — voice-over + background score + burned-in captions. <b>Click play</b> (or unmute your feed).</sub>
-</p>
+**Turn a PDF financial report into lossless, auditable filing JSON — every number, the audit opinion, segments, notes and provenance, stamped with a SHA-256 fingerprint you can diff across re-filings.**
 
-<details>
-<summary><b>▶ Don't see the video? Click for the animated preview</b></summary>
+Jurisdiction-agnostic engine: Qatar's 55 QSE tickers ship in the box, and any other exchange is a drop-in `profiles/<id>/` bundle. The figures are read from the PDF's tables in code — an LLM key is optional and only adds the audit opinion and the note text.
 
-<br>
+## Quick start
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/demo.gif" alt="qscreen-filing-tool — 5-second animated preview" width="100%">
-</p>
+```bash
+# 1. install the published wheel (no PyPI, no token, no signup)
+pip install https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest/download/qscreen_filing_tool-1.6.0-py3-none-any.whl
 
-<p align="center">
-  <sub>5-second animated preview (800×447, 3.5 MB, auto-loops). Renders everywhere — GitHub comments, Slack, HN, Reddit, dev.to, LinkedIn feed.</sub>
-</p>
+# 2. prove the install works — offline, no API key
+qscreen-ingest --self-test
 
-</details>
+# 3. extract a filing (nothing is uploaded with --dry-run)
+qscreen-ingest report.pdf --symbol AKHI --year 2022 --dry-run
+```
 
-**Turn a PDF financial report into a lossless, auditable filing JSON — ready for ingest.**
+`--sector` is optional — it is inferred from the filing; pass it (`islamic_bank`, `conventional_bank`, `industrial`, `insurance`, `other`) to override. Prefer a browser? Run `qscreen-app` and open <http://127.0.0.1:8765> — drag a PDF in, click **Extract**.
 
-A jurisdiction-agnostic engine that takes any exchange's annual / interim report
-(IFRS, AAOIFI, or anything in between) and emits a single stable, fingerprintable
-JSON object: every number, the audit opinion, segments, note text, and provenance.
-Pluggable profiles (Qatar ships out of the box; AE / SA / KW are one directory drop away).
+Working from a clone gets you a 30-second demo that needs no PDF and no API key:
 
-Two modes: **local browser app** (drag-and-drop, ~3 min to first JSON) or
-**one-command CLI** (scriptable, idempotent batches with SQLite-backed resume).
+```bash
+git clone https://github.com/Mine-FNL/qstocks-filing-tool && cd qstocks-filing-tool
+pip install -e ".[dev]" && qscreen-demo
+```
+
+## Live demo
+
+There is no hosted interactive demo — the app runs on your own machine. What is live:
+
+- **[Bench report](https://mine-fnl.github.io/qstocks-filing-tool/demo.html)** — the engine's own output on 8 hand-verified QSE filings: 100/124 checks (80.6%).
+- **[Docs site](https://mine-fnl.github.io/qstocks-filing-tool/)** — install, usage, architecture, jurisdictions, whitepaper.
+
+## ⭐ Star this repo
+
+If this saves you a week of PDF wrangling, a star is the cheapest way to say thanks — and it tells me which parts to build next. Bug reports and profile bundles for other exchanges are very welcome: [open an issue](https://github.com/Mine-FNL/qstocks-filing-tool/issues) or read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Why this, not `pdfplumber` / `camelot` / `marker`?
 
@@ -53,34 +59,32 @@ Two modes: **local browser app** (drag-and-drop, ~3 min to first JSON) or
 | LLM-only (GPT/Claude) | opinion + notes | expensive; non-deterministic JSON; **no** reproducible fingerprints for regression testing |
 | **qscreen-filing-tool** | schema-stable filing JSON + audit + segments + notes + **SHA-256 cross-filing fingerprints** + math-identity gates + idempotent batch + SQLite resume | — |
 
-Qstocks targets the *final-mile* problem: everyone gets text out of a PDF; very few tools give you a **diff-able, audit-traceable, jurisdiction-aware** JSON record you can hand to a quant, an LLM, or a regulatory pipeline.
+The engine targets the *final-mile* problem: everyone gets text out of a PDF; very few tools give you a **diff-able, audit-traceable, jurisdiction-aware** JSON record you can hand to a quant, an LLM, or a regulatory pipeline.
 
 > Long-form pitch for HN/Show, r/quant, IR Society, etc.: **[docs/SHOW_HN.md](docs/SHOW_HN.md)**. Every claim there is a verifiable CLI output, not marketing.
 
-> Ready-to-paste campaign kit (Show HN, r/ML, r/quant, X thread, LinkedIn): **[campaign/](campaign/)** — 4 generated cover images + channel-by-channel copy.
+> Ready-to-paste campaign kit (Show HN, r/ML, r/quant, X thread, LinkedIn): **[campaign/](campaign/)** — 6 generated images, 3 captioned explainer videos + channel-by-channel copy.
 
-> **Whitepaper:** **[`whitepaper/whitepaper.pdf`](whitepaper/whitepaper.pdf)** — *Lossless Filing JSON: A Deterministic-First Architecture for Financial PDF Extraction with Built-In Consistency Gates.* ~6,000 words, 9 sections + 3 appendices. Source: [`whitepaper/whitepaper.md`](whitepaper/whitepaper.md). Citations, threat model, and bench methodology included.
+> **Whitepaper:** **[`whitepaper/whitepaper.pdf`](whitepaper/whitepaper.pdf)** — *Lossless Filing JSON: A Deterministic-First Architecture for Financial PDF Extraction with Built-In Consistency Gates.* ~2,600 words, 9 sections + 3 appendices. Source: [`whitepaper/whitepaper.md`](whitepaper/whitepaper.md). Citations, threat model, and bench methodology included.
 
-> Live bench report (no install required): **[mine-fnl.github.io/qstocks-filing-tool/demo.html](https://mine-fnl.github.io/qstocks-filing-tool/demo.html)**. Auto-generated from `qscreen_eval.py --json` via `docs/build_demo.py`; refreshed on every release tag.
+> Live bench report (no install required): **[mine-fnl.github.io/qstocks-filing-tool/demo.html](https://mine-fnl.github.io/qstocks-filing-tool/demo.html)**. Auto-generated from `qscreen_eval.py --json` via `docs/build_demo.py`; rebuilt by `.github/workflows/docs.yml` whenever the docs or the bench change.
 
 
 
 ```bash
-# install — three options, pick one
+# install — two options, pick one
 # (1) direct from the public GitHub Releases CDN (no PyPI needed, no token, no signup)
 pip install https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest/download/qscreen_filing_tool-1.6.0-py3-none-any.whl
-# (2) proper PEP 503 simple index hosted on GitHub Pages (PyPI-equivalent for one package)
-pip install --extra-index-url https://mine-fnl.github.io/qstocks-filing-tool/simple/ qscreen-filing-tool
-# (3) from a clone (full source + dev extras)
+# (2) from a clone (full source + dev extras)
 git clone https://github.com/Mine-FNL/qstocks-filing-tool
 cd qstocks-filing-tool && pip install -e ".[dev]"
 # browser
-qscreen-app          # → localhost:8765  (drag PDF, click Extract)
+qscreen-app          # → http://127.0.0.1:8765  (drag PDF, click Extract)
 # CLI
-qscreen-ingest report.pdf --symbol AKHI --year 2022
+qscreen-ingest report.pdf --symbol AKHI --year 2022 --dry-run
 ```
 
-> Both option 1 and option 2 install the same wheel that `.github/workflows/release.yml` builds, gates on the bench regression check, and uploads to GitHub Releases on every `v*` tag push — no maintainer UI click required. PyPI publishing via `.github/workflows/publish.yml` is queued for the day you register a Trusted Publisher on `pypi.org`; until then the GitHub Releases + GitHub Pages path is the public install surface.
+> The wheel is built by `.github/workflows/release.yml`, which gates the release on the golden-set bench and uploads to GitHub Releases on every `v*` tag push — no maintainer UI click required. SLSA Build L3 provenance for the published wheel is verifiable with `gh attestation verify`. The current `v1.6.1` release carries the wheel + sdist only — no SBOM or Sigstore signature assets are attached to it. PyPI publishing via `.github/workflows/publish.yml` is dormant until a Trusted Publisher is registered on `pypi.org`.
 
 > **First run?** Follow **[RUNBOOK.md](RUNBOOK.md)** — install → key → one command → every output.
 
@@ -88,7 +92,7 @@ qscreen-ingest report.pdf --symbol AKHI --year 2022
 
 The engine is jurisdiction-agnostic: it takes a PDF of a financial report and emits a single JSON object
 that captures every number, the audit opinion, segments, note text, and provenance. No values are invented;
-illlegible cells are written as `null` with a warning.
+illegible cells are written as `null` with a warning.
 
 Profiles plug in to teach the engine about a specific issuer + reporting regime (sector taxonomy, fiscal
 calendar, currency, framework, watch-KPIs, known events). One profile bundle ships in the box — **Qatar**
@@ -101,10 +105,12 @@ useful for one-off foreign issuers.
 
 ## What "production-ready" means here
 
-- **Edits pass a 392-test pytest suite** on Python 3.9-3.13 (CI matrix). `python qscreen_ingest.py --self-test`
+- **Edits pass a 499-test pytest suite** on Python 3.9-3.13 (CI matrix) — 498 pass, 1 skips when Node isn't installed. `python qscreen_ingest.py --self-test`
   runs an offline contract/normalize/merge sanity gate before anything else.
 - **No hardcoded currency, exchange, or framework.** Add `--currency AED --framework AAOIFI --jurisdiction uae`
-  and the engine renders UAE-aware prompts. The original QSE constants live in `profiles/qatar/` now.
+  and the engine loads the UAE bundle. That bundle is a **stub** today — it carries the jurisdiction,
+  currency and framework constants but no per-issuer data, so a UAE filing extracts with auto-detected
+  defaults and no company-context block. The original QSE constants live in `profiles/qatar/` now.
 - **Container image**: `Dockerfile` + `.dockerignore` ship slim (Python 3.11-slim, layered for caching); the
   Flask app exposes `/healthz` with version + active jurisdiction for orchestrator probes.
 - **Logger** (`qscreen.ingest`): `LOG_LEVEL=DEBUG python3 qscreen_ingest.py …` for the case; `--quiet`
@@ -170,7 +176,7 @@ python3 qscreen_ingest.py report.pdf \
 Have `git`? One line clones, installs deps, and self-tests:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/0xBingBong69/qscreen-filing-tool/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/install.sh | bash
 ```
 
 More detail below — [Install](#install) (incl. the packaged `qscreen-app` /
@@ -181,12 +187,12 @@ More detail below — [Install](#install) (incl. the packaged `qscreen-app` /
 **Option 1 — installer script** (clones to `~/.qscreen-filing-tool`, installs deps, self-tests):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/0xBingBong69/qscreen-filing-tool/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/install.sh | bash
 ```
 
 Re-run anytime to update.
 
-**Option 2 — pip** (installs the `qscreen-ingest` and `qscreen-app` commands):
+**Option 2 — pip** (installs the `qscreen-ingest`, `qscreen-app`, `qscreen-demo` and `qscreen-extract` commands):
 
 ```bash
 pip install -e .
@@ -333,7 +339,7 @@ python3 qscreen_ingest.py <PDF_PATH> \
   --symbol QIBK --sector islamic_bank --year 2024 --period FY
 ```
 
-- `--sector`: `conventional_bank | islamic_bank | industrial | insurance | other`
+- `--sector`: `conventional_bank | islamic_bank | industrial | insurance | other` (optional — inferred from the filing; required with `--no-auto-detect`)
 - `--period`: `FY | Q1 | Q2 | Q3 | Q4 | H1 | 9M` (default `FY`)
 - `--provider` / `--model` — choose the LLM (see the table above; default auto-detect).
   Local runtimes (`ollama`, `mlx`, `lmstudio`, …) need **no key**.
@@ -346,7 +352,7 @@ python3 qscreen_ingest.py <PDF_PATH> \
 - `--analyze` — also save the analysis + valuation JSON; `--report [--price P --shares N]`
   — also render the one-page **analyst report** (HTML + Markdown). Combine them to get
   **every artifact from one command** (see [RUNBOOK.md](RUNBOOK.md))
-- `--ocr auto|never|always` — OCR scanned pages (`auto` only does near-empty pages; needs the `ocr` extra + system `tesseract`/`poppler`)
+- `--ocr auto|never|always` — OCR scanned pages (`auto` only does near-empty pages; needs the `ocr` extra — `pip install -e ".[ocr]"` — which is pip-only: no system `tesseract`/`poppler` required)
 - `--version` — print the tool version
 
 The tool extracts (chunked page windows + table recovery), normalizes the
@@ -359,7 +365,7 @@ Every extraction can produce, by your choice:
 
 | Output | How | What it is |
 |---|---|---|
-| **qscreen.app JSON** | always saved; `--upload`/the app button | the structured, uploadable filing contract |
+| **qscreen.app JSON** | always saved; uploads unless `--dry-run` (CLI) or you click **Upload** (app) | the structured, uploadable filing contract |
 | **Excel transcript** (`.xlsx`) | `--export xlsx`, or the app's *Excel transcript* button | a multi-sheet workbook: Summary, one sheet per statement (as printed, current + prior columns, numeric cells), a **multi-year grid** (canonical metrics × fiscal years — paste into a model), plus Segments & Notes |
 | **Statements document** (`.html`) | `--export html`, or the app's *Statements (HTML)* button | a printable, human-readable rendering of the financials (faithful line items, current + comparative columns, accounting-style negatives) — print to PDF to share |
 | **CSV** | `--export csv`, or the app's *CSV* button | a flat line-items table for quick grep/import |
@@ -376,7 +382,7 @@ you give it:
 
 ```bash
 python3 qscreen_workbook.py QNBK_2021_FY_filing.json QNBK_2022_FY_filing.json QNBK_2023_FY_filing.json
-# → QNBK_transcript.xlsx  (statement sheets from the latest year + a 2020–2023 grid)
+# → QNBK_transcript.xlsx  (statement sheets from the latest year + a multi-year grid across every year you pass)
 ```
 
 In the app, the **Excel workbook** button in the compare/screen panel does the same
@@ -398,9 +404,13 @@ reports/QNBK_2023.pdf,QNBK,conventional_bank,2023,FY
 
 One bad filing is reported and the batch continues; a summary prints at the end.
 
+Add `--jobs 4` to work rows in parallel, and `--resume` to skip rows an earlier run
+already completed — batch state lives in `~/.qstocks-filing-tool/state.db` (SQLite),
+so a crashed run picks up where it left off instead of redoing finished filings.
+
 ## Qatar intelligence (per-stock, time-aware)
 
-The tool ships with a Qatar knowledge base (`qatar/`) covering all **55 QSE
+The tool ships with a Qatar knowledge base (`profiles/qatar/`) covering all **55 QSE
 tickers**. Each profile is *time-aware* — it knows each company's name changes,
 foreign subsidiaries and their currencies, expected business/geography segments,
 and a dated event timeline (acquisitions, Basel III, IFRS 9, IAS 29
@@ -626,7 +636,7 @@ docker run --rm -p 8765:8765 \
     -e QSCREEN_APP_HOST=0.0.0.0 -e QSCREEN_APP_PORT=8765 \
     -e INGEST_TOKEN=... -e QSCREEN_API_URL=https://your-target/ \
     qscreen-filing-tool
-curl http://localhost:8765/healthz         # → {"status":"ok","version":"1.1.0",…}
+curl http://localhost:8765/healthz         # → {"jurisdiction":"qatar","profiles_loaded":2,"status":"ok","version":"1.6.0"}
 ```
 
 Container-relevant env vars (all with safe defaults — see `Dockerfile`):

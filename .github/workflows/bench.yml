@@ -8,6 +8,10 @@ name: bench
 #
 # Plus: a weekly cron run that posts the latest accuracy to the Actions
 # step summary, so silent dependency regressions surface on the dashboard.
+#
+# Runs on the self-hosted macOS runner (`qstocks-ci`); actions/setup-python
+# cannot install on this box, so the venv comes from the machine's own
+# interpreter.
 
 on:
   pull_request:
@@ -49,30 +53,33 @@ concurrency:
   group: bench-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  PY: /Users/panda-fnl/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3
+  UV: /Users/panda-fnl/.local/bin/uv
+
 jobs:
   bench:
     name: Golden-set eval
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     permissions:
       pull-requests: write   # for the bench-summary PR comment
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+      - name: Create venv + install package + dev extras
+        run: |
+          $PY -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --quiet --upgrade pip
+          .ci-venv/bin/pip install --quiet -e ".[dev]"
       - name: Run bench + parse aggregate
         id: bench
         run: |
           # qscreen_eval.py exits non-zero on any check failure; we
           # capture the JSON anyway and parse the aggregate ratio.
-          python qscreen_eval.py --json --out bench.json || true
+          .ci-venv/bin/python qscreen_eval.py --json --out bench.json || true
 
-          python -c "
+          .ci-venv/bin/python -c "
           import json, sys
           d = json.load(open('bench.json'))
           cases = d['cases']
@@ -114,7 +121,7 @@ jobs:
         env:
           RATIO: ${{ steps.bench.outputs.ratio }}
         run: |
-          python -c "
+          .ci-venv/bin/python -c "
           import os, sys
           ratio_raw = os.environ.get('RATIO', '').strip()
           if not ratio_raw:
@@ -135,7 +142,7 @@ jobs:
       - name: Publish step summary
         if: always()
         run: |
-          python - <<'PYEOF' > bench-summary.md
+          .ci-venv/bin/python - <<'PYEOF' > bench-summary.md
           import json
           d = json.load(open('bench.json'))
           cases = d['cases']
@@ -159,7 +166,7 @@ jobs:
       - name: Build PR comment body
         if: github.event_name == 'pull_request' && always()
         run: |
-          python - <<'PYEOF' > bench-comment.md
+          .ci-venv/bin/python - <<'PYEOF' > bench-comment.md
           import json
           d = json.load(open('bench.json'))
           cases = d['cases']

@@ -27,7 +27,7 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def render(
-    out_path: str, score: int = 100, total: int = 124, stars: int = 0, benchmarks: int = 499
+    out_path: str, score: int = 100, total: int = 124, stars: int = 0, benchmarks: int = 498
 ) -> Path:
     W, H = 1200, 630
     img = Image.new("RGB", (W, H), "#0d1117")  # GitHub-dark background
@@ -63,7 +63,7 @@ def render(
         ("Bench accuracy", f"{score}/{total}", f"{100 * score / total:.1f}%"),
         ("Unit tests", f"{benchmarks}", "passing"),
         ("OS support", "Win / macOS", "+ Linux"),
-        ("Supply chain", "Sigstore", "+ SLSA v1"),
+        ("Supply chain", "SLSA v1", "provenance"),
     ]
     card_w = (W - 60 - 60 - 3 * 20) // 4
     for i, (label, big_v, sub) in enumerate(cards):
@@ -96,7 +96,7 @@ def main() -> None:
     ap.add_argument("--out", default="docs/og.png", help="output PNG path")
     ap.add_argument("--score", type=int, default=100)
     ap.add_argument("--total", type=int, default=124)
-    ap.add_argument("--benchmarks", type=int, default=499)
+    ap.add_argument("--benchmarks", type=int, default=498)
     args = ap.parse_args()
     p = render(args.out, score=args.score, total=args.total, benchmarks=args.benchmarks)
     print(f"wrote {p} ({p.stat().st_size:,} bytes)")

@@ -2,7 +2,7 @@
 #
 # install.sh — fetch/update the jurisdiction-agnostic QScreen filing tool.
 #
-#   curl -fsSL https://raw.githubusercontent.com/0xBingBong69/qscreen-filing-tool/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/install.sh | bash
 #
 # Idempotent: clones on first run, fast-forwards on every run after.
 #
@@ -19,7 +19,7 @@ umask 022
 # one-line diagnostic instead of a half-installed tool directory.
 trap 'echo "❌ install.sh failed at line $LINENO (exit $?)" >&2' ERR
 
-REPO="${QSCREEN_REPO:-https://github.com/0xBingBong69/qscreen-filing-tool.git}"
+REPO="${QSCREEN_REPO:-https://github.com/Mine-FNL/qstocks-filing-tool.git}"
 DEST="${QSCREEN_TOOL_DIR:-$HOME/.qscreen-filing-tool}"
 BRANCH="${QSCREEN_BRANCH:-main}"
 TOOL="$DEST/qscreen_ingest.py"

@@ -1,7 +1,7 @@
 # Usage
 
 Everything below assumes `qscreen-ingest` is on your `$PATH` (installed
-via `pip install …` from any of the three paths in [Install](install.md)).
+via `pip install …` from either of the two paths in [Install](install.md)).
 Replace `qscreen-ingest` with `python3 -m qscreen_ingest` if you cloned
 the repo and didn't install.
 
@@ -84,8 +84,8 @@ usage: python3 -m qscreen_ingest [-h] [--version] [--symbol SYMBOL]
 A few flags worth highlighting:
 
 - `--no-auto-detect` — turn off sector / period / framework inference from
-  the filing's cover page. The engine will require explicit `--sector`,
-  `--period`, `--framework`.
+  the filing's cover page. `--sector` then becomes required; `--period`
+  still defaults to `FY` and `--framework` falls back to the profile / env.
 - `--no-json-mode` — some providers reject `response_format=json_object`.
   Use this if you see empty or malformed responses from one provider.
 - `--ocr always` — force OCR for every page (default `auto` only OCRs
@@ -188,7 +188,7 @@ footnote edit vs. audit qualification vs. fingerprint-only.
 |------|---------|
 | `0` | success (saved locally and/or uploaded) |
 | `1` | generic error |
-| `2` | contract problem — non-conforming extract (saved but **never** uploaded) |
+| `2` | contract problem — non-conforming extract (saved but **never** uploaded); also returned for missing required arguments |
 | `6` | upload failed after retries |
 | `130` | user interruption (`Ctrl-C`) |
 

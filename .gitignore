@@ -6,6 +6,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.ci-venv/
 .DS_Store
 Thumbs.db
 # packaging / build artifacts

@@ -65,11 +65,9 @@ def main(argv: list[str] | None = None) -> int:
             "islamic_bank",
             "industrial",
             "insurance",
-            "real_estate",
-            "holding",
             "other",
         ],
-        help="Sub-sector override. Auto-detected by default.",
+        help="Extraction archetype override. Auto-detected from the filing when omitted.",
     )
     p.add_argument(
         "--provider",
@@ -94,12 +92,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--upload",
         action="store_true",
-        help="Upload to qscreen.app on success (requires INGEST_TOKEN).",
+        help="Upload to qscreen.app on success (requires INGEST_TOKEN). "
+        "Without this flag the wrapper stays local (passes --dry-run).",
     )
     p.add_argument(
         "--dry-run",
         action="store_true",
-        help="Produce JSON without uploading.",
+        help="No-op alias: no upload is attempted unless --upload is passed.",
     )
     args = p.parse_args(argv)
 
@@ -151,9 +150,9 @@ def main(argv: list[str] | None = None) -> int:
         cmd += ["--basic"]
     if args.no_llm:
         cmd += ["--no-llm"]
-    if args.upload:
-        cmd += ["--upload"]
-    if args.dry_run:
+    # qscreen-ingest has no --upload flag: it uploads unless --dry-run is
+    # passed. Keep this wrapper local unless --upload was asked for explicitly.
+    if not args.upload:
         cmd += ["--dry-run"]
 
     import subprocess

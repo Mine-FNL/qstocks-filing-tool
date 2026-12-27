@@ -173,17 +173,16 @@ def render(bench_path: str, out_path: str) -> int:
     <div class="value">3.9–3.13</div>
   </div>
   <div class="stat-card">
-    <div class="label">CI jobs green</div>
-    <div class="value">12 / 12</div>
+    <div class="label">Provenance</div>
+    <div class="value">SLSA L3</div>
   </div>
 </div>
 
 <h2>Install</h2>
 
-<p>Three working install paths; pick one. The PyPI path is queued behind a one-time maintainer UI click on <code>pypi.org/manage/account/publishing/</code>; the GitHub Releases + GitHub Pages paths work today.</p>
+<p>Two working install paths; pick one. The PyPI path is dormant until a Trusted Publisher is registered on <code>pypi.org/manage/account/publishing/</code>.</p>
 
 <div class="install">pip install https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest/download/qscreen_filing_tool-1.6.0-py3-none-any.whl</div>
-<div class="install">pip install --extra-index-url https://mine-fnl.github.io/qstocks-filing-tool/simple/ qscreen-filing-tool</div>
 <div class="install">git clone https://github.com/Mine-FNL/qstocks-filing-tool && cd qstocks-filing-tool && pip install -e ".[dev]"</div>
 
 <h2>Per-case bench</h2>
@@ -215,9 +214,9 @@ def render(bench_path: str, out_path: str) -> int:
 
 <ul>
   <li><strong>6 minor releases</strong> (1.1.0 → 1.6.0) shipping a single jurisdiction-agnostic engine.</li>
-  <li><strong>Pluggable profiles</strong>: <code>profiles/qatar/</code> ships in box; AE / SA / KW are one directory drop away.</li>
+  <li><strong>Pluggable profiles</strong>: <code>profiles/qatar/</code> ships in box (55 tickers); <code>profiles/uae/</code> is a stub with no issuer data yet; any other exchange is one directory drop away.</li>
   <li><strong>Math-identity gates</strong>: skeleton detection, BS identity, IS subtotal sign-aware, currency/unit sanity.</li>
-  <li><strong>Pre-flag catalog</strong>: 11 cross-cutting rules + 25 issuer-specific facts from a published QSE handbook.</li>
+  <li><strong>Pre-flag catalog</strong>: 13 cross-cutting rules + 25 issuer-specific facts from a published QSE handbook.</li>
   <li><strong>Idempotent batch</strong>: SQLite-backed <code>claim_row</code>, multiprocessing-safe, <code>--resume</code>.</li>
   <li><strong>Auto-detect</strong> sector / fiscal-period / reporting-framework from filing cover pages (default ON).</li>
   <li><strong>Per-page language detection</strong>: pure-Unicode Arabic/English classifier; zero deps.</li>

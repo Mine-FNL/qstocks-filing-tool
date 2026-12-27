@@ -35,7 +35,9 @@ permissions: read-all        # Scorecard Token-Permissions: write at job level o
 jobs:
   announce:
     name: Post release announcement
-    runs-on: ubuntu-latest
+    # Self-hosted macOS runner: this job is a stdlib-only python3 script, so
+    # it has no hosted-runner requirement. (setup-python is not used.)
+    runs-on: [self-hosted, qstocks-ci]
     permissions:
       discussions: write    # required to create Discussion posts
     steps:

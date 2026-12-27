@@ -30,7 +30,9 @@ permissions: read-all
 jobs:
   publish:
     name: Cross-post tutorial to dev.to
-    runs-on: ubuntu-latest
+    # Self-hosted macOS runner: the job is curl + stdlib python3, no
+    # hosted-runner requirement.
+    runs-on: [self-hosted, qstocks-ci]
     steps:
       - uses: actions/checkout@v7
         with:

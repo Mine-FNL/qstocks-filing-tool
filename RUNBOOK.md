@@ -9,7 +9,7 @@ guide covers the one step that needs a provider key.
 ## 1. Install (once)
 
 ```bash
-git clone https://github.com/0xBingBong69/qscreen-filing-tool.git
+git clone https://github.com/Mine-FNL/qstocks-filing-tool.git
 cd qscreen-filing-tool
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[xlsx,ocr]"      # xlsx = Excel transcript; ocr = scanned PDFs

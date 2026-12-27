@@ -110,16 +110,17 @@ For background on the defenses already shipped:
 
 Every release pipeline step is auditable:
 
-- **Sigstore signed** — every wheel + sdist on the GitHub Releases
-  page is signed by Sigstore against the GitHub OIDC subject
-  (`owner/repo/.github/workflows/release.yml@refs/tags/vX.Y.Z`).
-  Consumer can verify offline; no long-lived secret material.
-  See `docs/SUPPLY_CHAIN.md` for the full `cosign verify-blob`
-  recipe and a worked example.
+- **SLSA Build L3 provenance** — the published wheel and sdist carry
+  in-toto SLSA Provenance v1 attestations written by
+  `.github/workflows/provenance.yml`, verifiable with
+  `gh attestation verify <file> --owner Mine-FNL --repo qstocks-filing-tool`.
 
-- **CycloneDX SBOM attached** — `sbom.cdx.json` is part of every
-  release. Compatible with Grype, Trivy, Dependency-Track, Snyk, and
-  any CycloneDX-1.5-aware vulnerability scanner.
+- **SBOM + Sigstore signing are pipeline steps, not shipped assets** —
+  `.github/workflows/release.yml` generates a CycloneDX SBOM
+  (`sbom.cdx.json`) and signs artifacts with Sigstore (keyless OIDC), but
+  the current `v1.6.1` release attaches only the wheel and the sdist: no
+  `sbom.cdx.json`, `.sig` or `.crt` assets are published for it. Treat
+  those two artifacts as absent until a release ships them.
 
 - **Dependency advisory scan** — pip-audit runs on every PR + every
   push to main + weekly Monday 06:00 UTC. SARIF feeds into the

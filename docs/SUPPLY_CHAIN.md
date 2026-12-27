@@ -5,17 +5,20 @@ internal Python tooling at a financial-services firm. This document lists
 what ships today, what is wired but inactive, and what is deliberately
 left as future work.
 
-## Shipped (active in CI)
+## Wired in CI, not attached to the current release
 
-- **CycloneDX SBOM** — emitted at build time inside
-  `.github/workflows/release.yml::publish`. The `dist/sbom.cdx.json`
-  artifact is attached to every GitHub Release. Compatible with Grype,
-  Trivy, Dependency-Track, Snyk, and any CycloneDX 1.5-aware scanner.
+- **CycloneDX SBOM** — generated at build time inside
+  `.github/workflows/release.yml::publish` as `dist/sbom.cdx.json` and
+  uploaded with the release assets. **The published `v1.6.1` release has
+  no `sbom.cdx.json` asset** — it predates this step. Once a release
+  ships one it is compatible with Grype, Trivy, Dependency-Track, Snyk,
+  and any CycloneDX 1.5-aware scanner.
 
-- **Sigstore keyless OIDC signing** — every wheel + sdist is signed by
-  `sigstore/gh-action-sigstore-python@v1.2.0` against the GH OIDC
-  subject (`owner/repo/.github/workflows`, pinned at release time).
-  `.sig` + `.crt` are re-uploaded to the release as additional assets.
+- **Sigstore keyless OIDC signing** — `release.yml` signs the wheel +
+  sdist with `sigstore/gh-action-sigstore-python@v1.2.0` against the GH
+  OIDC subject and re-uploads `.sig` + `.crt`. That step is warn-only,
+  and **no `.sig` / `.crt` assets are attached to `v1.6.1`** — check the
+  release assets before assuming a published artifact is signed.
 
 - **SLSA Build L3 provenance** — every released wheel, sdist, and
   SBOM is attested via `.github/workflows/provenance.yml` using the

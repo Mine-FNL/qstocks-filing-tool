@@ -11,8 +11,8 @@ interim report into a single, schema-stable, **diff-able** JSON object —
 audit opinion, segments, notes, every number with provenance — and stamps
 a SHA-256 fingerprint so the next run is byte-identical for byte-identical
 input. It's jurisdiction-agnostic: profiles plug in (Qatar ships in the
-box, UAE/SA/KW are one directory drop away). 480/480 unit tests pass on
-Python 3.9–3.13 in CI. A golden-set of 8 hand-verified real QSE filings
+box with 55 tickers; `profiles/uae/` is a stub with no issuer data yet).
+499 tests run in CI (498 pass, 1 skips without Node) on Python 3.9–3.13. A golden-set of 8 hand-verified real QSE filings
 scores 100/124 (80.6 %) check-level accuracy. **There is no other open
 tool that gives you that combination.**
 
@@ -55,7 +55,7 @@ Six minor releases (1.1.0 → 1.6.0) over one PR cycle. Production-grade:
   balance-sheet identity (A ≈ L + E), IS-subtotal sign awareness,
   currency / unit sanity. `run_batch` exits 6 on a gate-blocked save so
   you don't pollute downstream state.
-- **Pre-flag catalog** with 11 cross-cutting rules + 25 issuer-specific
+- **Pre-flag catalog** with 13 cross-cutting rules + 25 issuer-specific
   facts from a published QSE handbook. "Issuer's auditor is
   EY" surfaces as a `pre_flags.contains` rule, not a prompt-engineering
   accident.
@@ -126,7 +126,7 @@ the test harness will hold your fix accountable.
 
 ## Why I'm posting this here
 
-The tool is at the engineering ceiling: 480 tests, a reproducible
+The tool is at the engineering ceiling: 499 tests, a reproducible
 golden-set, CI on five Python versions, an honest baseline that
 deliberately stopped pre-filling values so it measures real regression
 risk. The remaining gap is **reach**, not code. PyPI publishing is

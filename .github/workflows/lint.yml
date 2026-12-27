@@ -4,6 +4,13 @@ name: lint
 # every PR + every push to main. Currently non-gating while the
 # existing modules reach full type-hint coverage; flips to required
 # once the core modules pass cleanly.
+#
+# ruff/mypy run on the self-hosted macOS runner (`qstocks-ci`) from a venv
+# built off the machine's own interpreter — actions/setup-python cannot
+# install here (its toolcache path /Users/runner is not writable).
+# The `cross-platform` job below stays on GitHub-hosted runners on purpose:
+# it is a 3-OS matrix (ubuntu + macos + windows) and this Mac can only ever
+# satisfy the macOS leg. It is the one documented hosted exception.
 
 on:
   pull_request:
@@ -15,51 +22,55 @@ on:
 permissions:
   contents: read
 
+env:
+  PY: /Users/panda-fnl/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3
+  UV: /Users/panda-fnl/.local/bin/uv
+
 jobs:
   ruff:
     name: ruff (lint + format)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     # Currently non-gating while the existing modules reach clean state
     # against the new ruff config (introduced in this commit). Once the
     # tree is clean, drop `continue-on-error: true` from these steps.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: |
-          python -m pip install --upgrade pip
-          pip install ruff
+      - name: Create venv + install ruff
+        run: |
+          $PY -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --quiet --upgrade pip
+          .ci-venv/bin/pip install --quiet "ruff>=0.6"
       - name: "ruff check"
-        run: ruff check .
+        run: .ci-venv/bin/ruff check .
       - name: "ruff format --check"
-        run: ruff format --check .
+        run: .ci-venv/bin/ruff format --check .
 
   mypy:
     name: mypy (type check)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-          pip install mypy
+      - name: Create venv + install package + mypy
+        run: |
+          $PY -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --quiet --upgrade pip
+          .ci-venv/bin/pip install --quiet -e ".[dev]"
+          .ci-venv/bin/pip install --quiet mypy
       - name: mypy (non-gating check)
         continue-on-error: true
         run: |
           echo "## mypy report" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          mypy --version >> "$GITHUB_STEP_SUMMARY" 2>&1
-          mypy qscreen_ingest qscreen_gates qscreen_state \
+          .ci-venv/bin/mypy --version >> "$GITHUB_STEP_SUMMARY" 2>&1
+          .ci-venv/bin/mypy qscreen_ingest qscreen_gates qscreen_state \
                 qscreen_fingerprint qscreen_langdetect qscreen_autodetect \
                 --output-format=concise >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+  # Deliberately GitHub-hosted: a 3-OS matrix. Self-hosting only replaces the
+  # macOS leg; the ubuntu and windows images are hosts this fleet does not have.
   cross-platform:
     name: cross-platform smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

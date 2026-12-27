@@ -7,6 +7,10 @@ name: pre-commit
 # Cheap (~30 s when clean) and exits non-zero on the same things the
 # local hook would flag. If this turns red on a PR, the local hook
 # will too — install with `pip install pre-commit && pre-commit install`.
+#
+# Runs on the self-hosted macOS runner (`qstocks-ci`); actions/setup-python
+# cannot install on this box, so the venv comes from the machine's own
+# interpreter.
 
 on:
   pull_request:
@@ -21,21 +25,23 @@ concurrency:
   group: pre-commit
   cancel-in-progress: true
 
+env:
+  PY: /Users/panda-fnl/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3
+
 jobs:
   pre-commit:
     name: pre-commit run --all-files
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Run pre-commit
+      - name: Create venv + install pre-commit
         # Pin to the major version our .pre-commit-config.yaml expects.
         # Bumping is a deliberate change, not an automatic one.
         run: |
-          python -m pip install --upgrade pip
-          pip install "pre-commit>=3.5,<4"
-          pre-commit run --all-files --show-diff-on-failure
+          $PY -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --quiet --upgrade pip
+          .ci-venv/bin/pip install --quiet "pre-commit>=3.5,<4"
+      - name: Run pre-commit
+        run: .ci-venv/bin/pre-commit run --all-files --show-diff-on-failure

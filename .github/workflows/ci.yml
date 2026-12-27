@@ -8,10 +8,22 @@ on:
 permissions:
   contents: read
 
+# Runs on the self-hosted macOS runner carrying the `qstocks-ci` label.
+#
+# `actions/setup-python` cannot be used here: its version installer writes the
+# toolcache under /Users/runner, which is root-owned on this box
+# (`mkdir: /Users/runner: Permission denied`), and no env override changes that
+# path. Instead the job asks `uv` (installed at ~/.local/bin/uv, which is on the
+# runner's PATH) for the requested CPython build and builds the venv from it —
+# so the 3.9–3.13 matrix below is unchanged from the hosted version.
+
+env:
+  UV: /Users/panda-fnl/.local/bin/uv
+
 jobs:
   test:
     name: Tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     strategy:
       fail-fast: false
       matrix:
@@ -19,25 +31,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-
-      - name: Install package + dev extras
+      - name: Create venv + install package + dev extras
         run: |
-          python -m pip install --upgrade pip
+          $UV venv --python ${{ matrix.python-version }} .ci-venv
           # Installed as an editable package so the test suite imports the
           # same way production code does (one canonical entry point per
           # CLI, package-data for profiles/<jurisdiction>/data/*.json).
-          pip install -e ".[dev]"
+          $UV pip install --python .ci-venv/bin/python -e ".[dev]"
+
+      - name: Interpreter version (proves the matrix leg)
+        run: .ci-venv/bin/python -V
 
       - name: Offline self-test (no third-party deps required)
-        run: python -m qscreen_ingest --self-test
+        run: .ci-venv/bin/python -m qscreen_ingest --self-test
 
       - name: Run test suite
-        run: pytest -q --maxfail=1 --durations=10
+        run: .ci-venv/bin/pytest -q --maxfail=1 --durations=10
 
       # Golden-set extraction bench. Reports accuracy on hand-verified
       # targets spanning the 5 archetypes + 3 known-tricky shapes. Does
@@ -47,10 +56,11 @@ jobs:
       - name: Golden-set extraction bench (informational)
         if: always()
         run: |
-          python qscreen_eval.py --md --out /tmp/eval.md || true
+          .ci-venv/bin/python qscreen_eval.py --md --out /tmp/eval.md || true
           echo "## Golden-set eval (informational; non-gating)" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           head -30 /tmp/eval.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload eval report artifact
         if: always()
         uses: actions/upload-artifact@v7
@@ -61,22 +71,20 @@ jobs:
 
   app-smoke:
     name: Flask app smoke
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     needs: test
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install
-        run: pip install -e ".[dev]"
+      - name: Create venv + install
+        run: |
+          $UV venv --python 3.12 .ci-venv
+          $UV pip install --python .ci-venv/bin/python -e ".[dev]"
       - name: Boot the Flask app on a random port
         env:
           QSCREEN_APP_HOST: 127.0.0.1
           QSCREEN_APP_PORT: "18765"
         run: |
-          python -m qscreen_app &
+          .ci-venv/bin/python -m qscreen_app &
           APP_PID=$!
           for i in $(seq 1 30); do
             if curl -fsS "http://127.0.0.1:18765/healthz" >/dev/null; then break; fi
@@ -84,6 +92,6 @@ jobs:
           done
           # Assert via Python helper script (rather than a grep) so the
           # JSON parsing is robust to whatever spacing Flask's jsonify picks.
-          python scripts/ci_healthz_assert.py http://127.0.0.1:18765/healthz \
+          .ci-venv/bin/python scripts/ci_healthz_assert.py http://127.0.0.1:18765/healthz \
             || (echo "healthz didn't return ok"; kill $APP_PID; exit 1)
           kill $APP_PID || true

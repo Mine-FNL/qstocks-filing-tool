@@ -29,9 +29,16 @@ concurrency:
   group: security
   cancel-in-progress: true
 
+env:
+  PY: /Users/panda-fnl/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3
+
 jobs:
   codeql:
     name: CodeQL — ${{ matrix.language }}
+    # Deliberately GitHub-hosted: CodeQL is a hosted security lane (the
+    # codeql-action bundle + SARIF upload are maintained against GitHub's
+    # hosted images), and the fleet's macOS runners are not registered for
+    # code-scanning workloads.
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:
@@ -64,7 +71,7 @@ jobs:
 
   pip-audit:
     name: pip-audit (advisories)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, qstocks-ci]
     # Step is non-blocking (warn) because the dev tree has many
     # transitive deps; switching it to "fail" requires the maintainer
     # to triage each advisory individually. The signal is captured
@@ -74,23 +81,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install
+      - name: Create venv + install pip-audit + dev extras
         run: |
-          python -m pip install --upgrade pip
-          pip install pip-audit
-          pip install -e ".[dev]"
+          $PY -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --quiet --upgrade pip
+          .ci-venv/bin/pip install --quiet pip-audit
+          .ci-venv/bin/pip install --quiet -e ".[dev]"
       - name: Audit resolved dependency tree
         run: |
           mkdir -p audit-out
-          pip-audit \
+          .ci-venv/bin/pip-audit \
             --strict \
             --format cyclonedx-json \
             --output audit-out/pip-audit.cdx.json 2>audit-out/pip-audit.txt || true
           # Also emit a JSON for the log (humans + downstream automation).
-          pip-audit --strict --format json --output audit-out/pip-audit.json 2>>audit-out/pip-audit.txt || true
+          .ci-venv/bin/pip-audit --strict --format json --output audit-out/pip-audit.json 2>>audit-out/pip-audit.txt || true
           echo "---- pip-audit summary ----"
           if [ -s audit-out/pip-audit.txt ]; then
             head -100 audit-out/pip-audit.txt

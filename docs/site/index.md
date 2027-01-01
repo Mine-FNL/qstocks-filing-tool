@@ -13,6 +13,8 @@ Two modes: **local browser app** (drag-and-drop, ~3 min to first JSON) or
 **one-command CLI** (scriptable, idempotent batches with SQLite-backed
 resume).
 
+[⭐ Star on GitHub](https://github.com/Mine-FNL/qstocks-filing-tool){ .md-button .md-button--primary }
+
 ---
 
 ## Install — one of two paths

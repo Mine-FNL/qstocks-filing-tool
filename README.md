@@ -3,6 +3,8 @@
 [![CI](https://github.com/Mine-FNL/qstocks-filing-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/Mine-FNL/qstocks-filing-tool/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%20|%203.10%20|%203.11%20|%203.12%20|%203.13-blue)](https://github.com/Mine-FNL/qstocks-filing-tool/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Mine-FNL/qstocks-filing-tool)](https://github.com/Mine-FNL/qstocks-filing-tool/releases/latest)
+[![Docs](https://img.shields.io/badge/docs-site-blue)](https://mine-fnl.github.io/qstocks-filing-tool/)
 
 <p align="center">
   <a href="https://mine-fnl.github.io/qstocks-filing-tool/"><img src="https://raw.githubusercontent.com/Mine-FNL/qstocks-filing-tool/main/campaign/assets/keyframe-gate-16x9.jpg" alt="A math-identity gate catching Assets = 1,420M against L+E = 1,389M before the filing is allowed to save" width="100%"></a>

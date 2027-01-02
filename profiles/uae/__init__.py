@@ -142,6 +142,8 @@ def export_json(target_dir: str) -> int:
         profile = build_profile(ticker)
         if profile is None:
             continue
-        (out_dir / f"{ticker}.json").write_text(json.dumps(profile, indent=2, ensure_ascii=False))
+        (out_dir / f"{ticker}.json").write_text(
+            json.dumps(profile, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
         n += 1
     return n

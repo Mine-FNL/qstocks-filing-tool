@@ -28,3 +28,9 @@ bench.json
 bench_agg.txt
 bench_no_timing.json
 py.typed
+
+# coverage artifacts (pytest --cov)
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/

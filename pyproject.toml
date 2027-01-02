@@ -64,7 +64,7 @@ dependencies = [
 xlsx = ["openpyxl>=3.1"]                                   # --export xlsx
 ocr = ["rapidocr-onnxruntime"]                            # read scanned pages offline (pip-only, no system software)
 ocr-tesseract = ["pytesseract>=0.3.10"]                   # optional alternative if you already have the tesseract binary
-dev = ["pytest>=7", "openpyxl>=3.1"]
+dev = ["pytest>=7", "pytest-cov>=4.1", "openpyxl>=3.1"]
 
 [project.urls]
 "Source" = "https://github.com/Mine-FNL/qstocks-filing-tool"
@@ -111,6 +111,23 @@ testpaths = ["tests"]
 addopts = "-ra"
 filterwarnings = [
     "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+# Measure the shipped engine only: the root qscreen_*.py modules plus the
+# profiles/ and qatar/ packages. Tests, helper scripts and docs builds are not
+# product code, so they stay out of the gate.
+source = ["."]
+omit = [
+    ".venv/*",
+    "build/*",
+    "dist/*",
+    "site/*",
+    "tests/*",
+    "conftest.py",
+    "scripts/*",
+    "docs/*",
+    "campaign/*",
 ]
 
 # -----------------------------------------------------------------------------

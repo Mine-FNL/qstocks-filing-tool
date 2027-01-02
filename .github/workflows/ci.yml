@@ -48,6 +48,14 @@ jobs:
       - name: Run test suite
         run: .ci-venv/bin/pytest -q --maxfail=1 --durations=10
 
+      # Coverage gate. Only one matrix leg pays for the second run; the other
+      # legs still execute the suite without coverage. The threshold sits just
+      # under the measured baseline (68.47% over the shipped engine, see
+      # [tool.coverage.run] in pyproject.toml) so it ratchets without flaking.
+      - name: Coverage gate (Python 3.12 only)
+        if: matrix.python-version == '3.12'
+        run: .ci-venv/bin/pytest -q --cov --cov-report=term-missing --cov-fail-under=67
+
       # Golden-set extraction bench. Reports accuracy on hand-verified
       # targets spanning the 5 archetypes + 3 known-tricky shapes. Does
       # NOT block merging — the regression threshold is "worse than

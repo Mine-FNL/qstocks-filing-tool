@@ -3848,7 +3848,7 @@ def _run_filing_body(args, _rec, _sink, _mode, _t0) -> int:
         log.warning("gate blocked save: %s", headline.message)
         log.warning("Gate FAIL: %s", headline.message)
         log.warning("sidecar -> %s", error_sidecar)
-        _sink(name="qscreen_gates_block_total", reason=getattr(headline, "rule_id", "unknown"))
+        _sink(name="qscreen_gates_block_total", reason=getattr(headline, "rule", "unknown"))
         _elapsed_ms = (time.perf_counter() - _t0) * 1000.0
         _sink(name="qscreen_filings_processed_total", mode=_mode, status="blocked")
         _sink(name="qscreen_extraction_duration_ms", mode=_mode, _value=_elapsed_ms)
